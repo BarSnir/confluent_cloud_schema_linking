@@ -1,0 +1,1 @@
+{"type":"record","name":"Audit","namespace":"bsnir.demo","fields":[{"name":"event_id","type":"string"},{"name":"actor","type":"string"},{"name":"action","type":"string"},{"name":"ts","type":"long"}]}

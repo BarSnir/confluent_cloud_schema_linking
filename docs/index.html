@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%231b3a8a%22/%3E%3Cstop%20offset=%22.55%22%20stop-color=%22%232f6df6%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%2312b886%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22url%28%23g%29%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-width=%224%22%20stroke-linecap=%22round%22%3E%3Crect%20x=%229%22%20y=%2222%22%20width=%2218%22%20height=%2220%22%20rx=%224%22/%3E%3Crect%20x=%2237%22%20y=%2222%22%20width=%2218%22%20height=%2220%22%20rx=%224%22/%3E%3Cpath%20d=%22M27%2032h10%22/%3E%3C/g%3E%3Cpath%20d=%22M34%2027l5%205-5%205%22%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-width=%224%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<title>Schema Linking demo on Confluent Cloud</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#14213d;--muted:#5b6785;--line:#e3e7f1;--accent:#2f6df6;--accent2:#12b886;--warn:#f08c00;--code:#0f172a;--codeink:#e2e8f0}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#131a31;--ink:#e8ecf8;--muted:#9aa6c7;--line:#243055;--accent:#6c9bff;--accent2:#38d9a9;--warn:#ffa94d;--code:#070b17;--codeink:#dbe4ff}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:linear-gradient(135deg,#1b3a8a,#2f6df6 55%,#12b886);color:#fff;padding:56px 24px 72px}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+header .wrap{padding:0}
+h1{margin:0 0 12px;font-size:clamp(28px,5vw,44px);line-height:1.15}
+header p{margin:0;max-width:760px;opacity:.95}
+.tags{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:999px;font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow:auto;padding-top:8px;padding-bottom:8px}
+nav a{color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:8px;font-size:14px;white-space:nowrap}
+nav a:hover{background:var(--card);color:var(--ink)}
+main{margin-top:-40px;padding-bottom:64px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;margin:0 0 24px;box-shadow:0 6px 24px rgba(20,33,61,.06)}
+h2{margin:0 0 14px;font-size:24px}h3{margin:22px 0 8px;font-size:17px}
+p{margin:0 0 12px}.muted{color:var(--muted)}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--accent) 12%,transparent);padding:2px 6px;border-radius:6px}
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));counter-reset:s}
+.step{border:1px solid var(--line);border-radius:14px;padding:16px;position:relative;background:var(--bg)}
+.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;margin-bottom:10px}
+.step b{display:block;margin-bottom:4px}.step span{font-size:14px;color:var(--muted)}
+.cmd{position:relative;margin:10px 0 18px}
+.cmd .lbl{font-size:13px;color:var(--muted);margin-bottom:6px}
+.cmd .lbl b{color:var(--accent2)}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:12px;padding:14px 84px 14px 16px;overflow:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.copy{position:absolute;right:10px;bottom:10px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer}
+.copy:hover{background:var(--accent);border-color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.note{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.ok{border-left-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 12%,transparent)}
+ul{margin:0 0 12px;padding-left:22px}li{margin:4px 0}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 0 40px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Schema Linking demo on Confluent Cloud (GCP)</h1>
+  <p>Schema Linking between two Confluent Cloud environments, <code style="background:rgba(255,255,255,.2);color:#fff">bsnir-env-source</code> (us-east1) → <code style="background:rgba(255,255,255,.2);color:#fff">bsnir-env-dest</code> (us-west1). Managed with Terraform, with Prometheus + Grafana dashboards for exporter metrics.</p>
+  <div class="tags"><span class="tag">Terraform</span><span class="tag">Schema Registry</span><span class="tag">Prometheus</span><span class="tag">Grafana</span><span class="tag">prefix: bsnir-</span></div>
+</div></header>
+<nav><div class="wrap">
+  <a href="#overview">Overview</a><a href="#steps">Steps</a><a href="#prereq">Prerequisites</a><a href="#run">Run</a><a href="#checks">Checks</a><a href="#teardown">Teardown</a><a href="#unverified">Unverified</a>
+</div></nav>
+<main class="wrap">
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>No topics are used. Confluent only provisions Schema Registry after the first Kafka cluster in an environment, so each environment gets one minimal Basic cluster (<code>bsnir-kafka-source</code>, <code>bsnir-kafka-dest</code>) used only for that. Every resource is prefixed <code>bsnir-</code>.</p>
+  <p class="muted">Full design and rules: <code>AGENTS.md</code></p>
+</section>
+
+<section id="steps">
+  <h2>The four steps</h2>
+  <div class="steps">
+    <div class="step"><b>Source setup</b><span>Two environments with a Schema Registry each, service accounts and keys, and three schemas registered in the source.</span></div>
+    <div class="step"><b>Monitoring</b><span>Prometheus and Grafana show exporter state, errors, progress and transfer rate.</span></div>
+    <div class="step"><b>Schema Linking</b><span>An exporter (<code>context_type = DEFAULT</code>) links only <code>bsnir-customers-value</code> and <code>bsnir-orders-value</code> into the destination's default context. <code>bsnir-audit-value</code> stays behind.</span></div>
+    <div class="step"><b>Upgrade</b><span><code>bsnir-customers-value</code> gets a new version in the source and the same exporter carries it to the destination. Everything stays in the default context, no reverse exporter.</span></div>
+  </div>
+</section>
+
+<section id="prereq">
+  <h2>Prerequisites</h2>
+  <div class="cmd"><pre>brew install terraform jq gettext
+# Docker Desktop with the compose plugin</pre><button class="copy">Copy</button></div>
+  <p>No Confluent CLI is needed. You need a Confluent Cloud API key and secret (Cloud resource management scope).</p>
+  <p><b>Credentials:</b> the first step asks for them once (the secret is hidden). Terraform reads them from the terminal env vars <code>TF_VAR_confluent_cloud_api_key</code> and <code>TF_VAR_confluent_cloud_api_secret</code>, which map to the inputs in <code>terraform/inputs.tf</code>. A step sets them only for its own run. To keep them for the next steps and for teardown:</p>
+  <div class="cmd"><pre>source ./scripts/login.sh</pre><button class="copy">Copy</button></div>
+  <p>Nothing is written to disk.</p>
+</section>
+
+<section id="run">
+  <h2>Run</h2>
+  <p>Nothing runs automatically. Each command creates the step and, only if it succeeds (<code>&amp;&amp;</code>), runs its verification script.</p>
+
+  <h3>Step 1</h3>
+  <div class="cmd"><div class="lbl">Creates environments, Kafka (Basic, no topics), Schema Registry, accounts, 3 schemas. <b>Verify:</b> source has exactly 3 subjects, destination is empty (checked only before step 3).</div><pre>./scripts/step1.sh &amp;&amp; ./scripts/verify.sh 1</pre><button class="copy">Copy</button></div>
+  <h3>Step 2</h3>
+  <div class="cmd"><div class="lbl">Starts Prometheus + Grafana. <b>Verify:</b> Prometheus target UP, Grafana answers (waits up to 2 min).</div><pre>./scripts/step2.sh &amp;&amp; ./scripts/verify.sh 2</pre><button class="copy">Copy</button></div>
+  <h3>Step 3</h3>
+  <div class="cmd"><div class="lbl">Creates the exporter source → dest (customers + orders). <b>Verify:</b> exporter RUNNING, customers + orders in dest, audit absent.</div><pre>./scripts/step3.sh &amp;&amp; ./scripts/verify.sh 3</pre><button class="copy">Copy</button></div>
+  <h3>Step 4</h3>
+  <div class="cmd"><div class="lbl">Creates customers v2 in the source, carried to the dest by the exporter. <b>Verify:</b> loyalty_tier in source and dest (waits up to 2 min).</div><pre>./scripts/step4.sh &amp;&amp; ./scripts/verify.sh 4</pre><button class="copy">Copy</button></div>
+  <div class="note">If <code>verify.sh</code> fails, wait a minute and run it alone (<code>./scripts/verify.sh N</code>). Exporters and metrics can lag. Do not start the next step until it passes.</div>
+  <p>Each step refuses to run if the previous one is not done. Every <code>terraform apply</code> runs with <code>-auto-approve</code>: Terraform prints the plan with no <code>yes</code> confirmation. Billing starts as soon as a step runs.</p>
+
+  <h3>Other commands</h3>
+  <div class="cmd"><pre>./scripts/status.sh                # what exists right now (read-only)
+./scripts/discover-metrics.sh      # real Schema Registry metric names from the Metrics API
+./scripts/start.sh --all           # optional: all four steps in order, pausing between them
+./scripts/start.sh --step 2 | --upto 3</pre><button class="copy">Copy</button></div>
+  <p><code>start.sh</code> without options does nothing and prints the list of steps. Terraform shows its own plan and applies without a confirmation. Logs go to <code>logs/</code> (gitignored, secrets redacted).</p>
+  <p><b>Endpoints:</b> Grafana <code>http://localhost:3000</code> (dashboard <code>bsnir-schema-exporter</code>), Prometheus <code>http://localhost:9090</code>.</p>
+</section>
+
+<section id="checks">
+  <h2>What each check proves</h2>
+  <table>
+    <tr><th>Command</th><th>Passes when</th></tr>
+    <tr><td><code>verify.sh 1</code></td><td>the source has exactly 3 subjects and the destination is empty</td></tr>
+    <tr><td><code>verify.sh 2</code></td><td>the Prometheus target is UP and Grafana answers (waits up to 2 minutes)</td></tr>
+    <tr><td><code>verify.sh 3</code></td><td>the exporter is RUNNING, the destination has customers + orders, and audit is absent</td></tr>
+    <tr><td><code>verify.sh 4</code></td><td>customers v2 (<code>loyalty_tier</code>) is in the source and in the destination, and the exporter is still RUNNING</td></tr>
+  </table>
+</section>
+
+<section id="teardown">
+  <h2>Teardown</h2>
+  <div class="note">Billing (Advanced governance, about $1/hour per environment, plus the Basic clusters) continues until teardown finishes.</div>
+  <div class="cmd"><pre>./scripts/teardown.sh                    # full teardown, asks you to type: destroy bsnir
+./scripts/teardown.sh --dry-run          # print what would be removed, change nothing
+./scripts/teardown.sh --monitoring-only  # just stop Prometheus + Grafana
+./scripts/teardown.sh --step 4           # undo step 4 (removes v2 from the source; the destination copy stays until full teardown)
+./scripts/teardown.sh --step 3           # undo step 3, the exporter (after step 4)
+./scripts/teardown.sh --yes              # no prompts
+./scripts/teardown.sh --purge-local      # also delete logs/, local state and rendered files
+./scripts/status.sh                      # afterwards: every step should say "not-started"</pre><button class="copy">Copy</button></div>
+  <p><b>Order:</b> stop docker stack → pause and delete the exporter → <code>terraform destroy</code> → verify the Terraform state is empty.</p>
+  <p>It works from a partial state. It only touches resources named <code>bsnir-*</code> and aborts otherwise. If Terraform state is lost it does not guess. It tells you to delete the leftovers by hand in the Confluent Cloud UI (anything named <code>bsnir-*</code>).</p>
+</section>
+
+<section id="unverified">
+  <h2>Known unverified points</h2>
+  <ul>
+    <li>Schema Registry has no Terraform resource and cannot be created directly. It appears automatically after the Basic Kafka cluster, in the same region. Terraform waits for it with <code>scripts/wait-sr.sh</code> (up to 15 min).</li>
+    <li>The actual Schema Registry region may differ from us-east1 / us-west1. The summary prints what was provisioned.</li>
+    <li>Dashboard metrics use the real names seen in Prometheus (<code>confluent_kafka_schema_registry_exporter_tasks</code>, <code>…_exporter_starting_progress</code>, <code>…_schema_transfer_success_total</code>, <code>…_schema_count</code>). Run <code>discover-metrics.sh</code> to list all available ones.</li>
+  </ul>
+</section>
+</main>
+<footer>Generated from README.md</footer>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+  var t=b.parentElement.querySelector('pre').innerText;
+  navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)});
+});});
+</script>
+</body>
+</html>

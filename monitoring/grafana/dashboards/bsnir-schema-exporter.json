@@ -1,0 +1,169 @@
+{
+ "uid": "bsnir-schema-exporter",
+ "title": "bsnir-schema-exporter",
+ "schemaVersion": 39,
+ "version": 2,
+ "refresh": "1m",
+ "time": {
+  "from": "now-3h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Exporter state (RUNNING / PAUSED / FAILED)",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "bsnir-prometheus"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 0
+   },
+   "targets": [
+    {
+     "expr": "sum by (exporter_name, exporter_state) (confluent_kafka_schema_registry_exporter_tasks)",
+     "legendFormat": "{{exporter_name}} {{exporter_state}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "bsnir-prometheus"
+     }
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Exporter has_error",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "bsnir-prometheus"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 0
+   },
+   "targets": [
+    {
+     "expr": "sum by (exporter_name, has_error) (confluent_kafka_schema_registry_exporter_tasks{has_error=\"true\"})",
+     "legendFormat": "{{exporter_name}} error",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "bsnir-prometheus"
+     }
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "Exporter starting progress (%)",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "bsnir-prometheus"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 8
+   },
+   "targets": [
+    {
+     "expr": "confluent_kafka_schema_registry_exporter_starting_progress",
+     "legendFormat": "{{exporter_name}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "bsnir-prometheus"
+     }
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Schemas transferred (per min)",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "bsnir-prometheus"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 8
+   },
+   "targets": [
+    {
+     "expr": "sum by (exporter_name) (increase(confluent_kafka_schema_registry_schema_transfer_success_total[5m]))/5",
+     "legendFormat": "{{exporter_name}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "bsnir-prometheus"
+     }
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Schema count per registry",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "bsnir-prometheus"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 16
+   },
+   "targets": [
+    {
+     "expr": "sum by (schema_registry_id) (confluent_kafka_schema_registry_schema_count)",
+     "legendFormat": "{{schema_registry_id}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "bsnir-prometheus"
+     }
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "title": "Scrape access errors (0 = ok)",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "bsnir-prometheus"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 16
+   },
+   "targets": [
+    {
+     "expr": "confluent_scrape_resource_access_error",
+     "legendFormat": "{{resource_id}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "bsnir-prometheus"
+     }
+    }
+   ]
+  }
+ ]
+}

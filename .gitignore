@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Schema linking demo: state, secrets, logs, rendered configs
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+*.tfvars.json
+*.secret
+logs/
+monitoring/prometheus/prometheus.yml
+terraform/tfplan
+
+# Presentation notes
+slides-instructions.md
